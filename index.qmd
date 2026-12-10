@@ -733,6 +733,15 @@ model_log <- model_log %>%
   add_row(model = "m7", added = "Percent Housing built before 1940",
           cv_rmse = cv_rmse(f7, train), moran_i = mc7$statistic)
 
+#m8: Percent Black residents
+f8 <- perc_5plus_clean ~ percent_before_1980 + pct_lead_pipe +
+  percent_poverty + percent_renter_occupied + vacancy_rate + n_demos + n_lead_addr + median_home_value + percent_before_1940 + percent_black
+m8 <- lm(f8, data = train)
+mc8 <- moran.mc(residuals(m8), w_knn, nsim = 499)
+model_log <- model_log %>%
+  add_row(model = "m8", added = "Percent Black residents",
+          cv_rmse = cv_rmse(f8, train), moran_i = mc8$statistic)
+
 
 model_log
 ```
@@ -777,11 +786,6 @@ mc8 <- moran.mc(train$resid_m8, w_knn, nsim = 499)
 mc8$statistic
 mc8$p.value
 
-model_log <- model_log %>%
-  add_row(model = "m8 (final)", added = "Percent Black residents",
-          cv_rmse = cv_rmse(final_model, train),
-          moran_i = as.numeric(mc8$statistic)
-          )
 ```
 
 ### Test RMSE
