@@ -18,9 +18,7 @@ Philadelphia's response to childhood lead poisoning is mostly reactive as the ci
 
 For every census tract, the model predicts the percent of screened children with elevated blood lead, and flags the top 25% as lead hotspots. It runs entirely on public data the city already has: Census housing and income data, the Water Department's lead service line inventory, demolition records and L&I code violations. The list can be rebuilt whenever those sources update.
 
-The model's typical miss is 2.52 percentage points. On 75 neighborhoods it never saw during training, its typical miss was 2.68 points, so it holds up on new data, and it correctly flagged 9 of the 11 real hotspots among them.
-
-Because race is in the model, it no longer consistently under-predicts lead in majority-Black neighborhoods: its average error there is close to zero (-0.07 points). Its misses are still larger there (2.57 points vs. 1.32 elsewhere), and it slightly under-predicts in higher-poverty neighborhoods, so we recommend checking the list against these gaps before each use and adding outreach where the model is less precise.
+The model's average error is close to zero in both majority-Black and other neighborhoods, so it doesn't systematically over- or under-predict either group. But its misses are larger in majority-Black neighborhoods (2.57 points vs. 1.32 elsewhere), and it slightly under-predicts in higher-poverty neighborhoods. We recommend checking the list against these gaps before each use and adding outreach where the model is less precise.
 
 ## Part 0: Setup 
 
@@ -447,7 +445,7 @@ race_2015 <- get_acs(
     percent_hispanic = (hispanic_latino / total_population) * 100
   )
 ```
-### Join ACS to model
+#Join ACS to model
 ```{r}
 lead_model <- lead_model %>%
   left_join(st_drop_geometry(buildings_before_1980) %>% select(GEOID, percent_before_1980), by = "GEOID") %>%
@@ -649,7 +647,7 @@ train <- lead_model %>% filter(split == "train")
 test  <- lead_model %>% filter(split == "test")
 ```
 
-## Part 3: Model Building
+# Part 3: Model Building
 
 Our outcome is a continuous rate, so we used linear regression. We started with a one-predictor baseline and added predictors in groups, recording CV RMSE and Moran's I on the residuals.
 
@@ -1004,9 +1002,11 @@ fair %>%
   summarize(tracts = n(), avg_error = mean(resid), avg_miss = mean(abs(resid)))
 ```
 
-With race in the model, the average error in the 122 majority-Black training tracts is close to zero (-0.07 points), so the model no longer consistently under-predicts there. Its misses are still larger, though: a typical miss of 2.57 points, compared with 1.32 in the 175 other tracts. Higher-poverty tracts are slightly under-predicted (average error +0.16) and missed by more (2.15 vs. 1.52 in lower-poverty tracts).
+The average error is close to zero in the 122 majority-Black training tracts (−0.07 points) and in the 175 other tracts (+0.05). The model's misses are larger in majority-Black tracts, though: a typical miss of 2.57 points, compared with 1.32 elsewhere. Higher-poverty tracts are slightly under-predicted (average error +0.16) and missed by more (2.15 vs. 1.52 in lower-poverty tracts)
 
 Before we added race, the model under-predicted lead in majority-Black tracts by about 0.86 points on average, so the kids it was most likely to miss lived in the neighborhoods already most burdened by lead. Including race closes that gap, but the larger misses in these neighborhoods mean the list is less precise there. A city using it should treat the list as a floor for outreach in majority-Black and higher-poverty neighborhoods, not a ceiling.
+
+Because race is a predictor, majority-Black neighborhoods are more likely to be flagged partly because of their racial makeup. That directs more outreach to the children who were being missed, but it also means more inspections and repair costs fall on those neighborhoods, and it requires the city to be transparent about how the list is built.
 
 
 ## Limitations and Safeguards

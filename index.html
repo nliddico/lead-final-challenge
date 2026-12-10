@@ -102,7 +102,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#part-2-predictors" id="toc-part-2-predictors" class="nav-link" data-scroll-target="#part-2-predictors">Part 2: Predictors</a>
   <ul class="collapse">
   <li><a href="#acs-data" id="toc-acs-data" class="nav-link" data-scroll-target="#acs-data">ACS Data</a></li>
-  <li><a href="#join-acs-to-model" id="toc-join-acs-to-model" class="nav-link" data-scroll-target="#join-acs-to-model">Join ACS to model</a></li>
   <li><a href="#lead-service-lines" id="toc-lead-service-lines" class="nav-link" data-scroll-target="#lead-service-lines">Lead service lines</a></li>
   <li><a href="#demolitions" id="toc-demolitions" class="nav-link" data-scroll-target="#demolitions">Demolitions</a></li>
   <li><a href="#li-lead-and-paint-violations" id="toc-li-lead-and-paint-violations" class="nav-link" data-scroll-target="#li-lead-and-paint-violations">L&amp;I lead and paint violations</a></li>
@@ -111,7 +110,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#model-log" id="toc-model-log" class="nav-link" data-scroll-target="#model-log">Model Log</a></li>
   <li><a href="#models-we-tried-and-dropped" id="toc-models-we-tried-and-dropped" class="nav-link" data-scroll-target="#models-we-tried-and-dropped">Models we tried and dropped</a></li>
-  </ul></li>
   <li><a href="#part-4-final-model" id="toc-part-4-final-model" class="nav-link" data-scroll-target="#part-4-final-model">Part 4: Final Model</a>
   <ul class="collapse">
   <li><a href="#test-rmse" id="toc-test-rmse" class="nav-link" data-scroll-target="#test-rmse">Test RMSE</a></li>
@@ -124,6 +122,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#limitations-and-safeguards" id="toc-limitations-and-safeguards" class="nav-link" data-scroll-target="#limitations-and-safeguards">Limitations and Safeguards</a></li>
   <li><a href="#team-contributions" id="toc-team-contributions" class="nav-link" data-scroll-target="#team-contributions">Team Contributions</a></li>
   <li><a href="#ai-statement" id="toc-ai-statement" class="nav-link" data-scroll-target="#ai-statement">AI Statement</a></li>
+  </ul></li>
   </ul>
 </nav>
 </div>
@@ -165,8 +164,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="executive-summary">Executive Summary</h2>
 <p>Philadelphia’s response to childhood lead poisoning is mostly reactive as the city steps in after a child tests high for lead, which means the child has already been exposed. If the city adopts our model, it can act first. The model gives the Health Department a ranked list of the neighborhoods where children are most likely to have elevated blood lead levels, so home inspections, screening events and lead-safe outreach can reach those blocks before more children are poisoned.</p>
 <p>For every census tract, the model predicts the percent of screened children with elevated blood lead, and flags the top 25% as lead hotspots. It runs entirely on public data the city already has: Census housing and income data, the Water Department’s lead service line inventory, demolition records and L&amp;I code violations. The list can be rebuilt whenever those sources update.</p>
-<p>The model’s typical miss is 2.52 percentage points. On 75 neighborhoods it never saw during training, its typical miss was 2.68 points, so it holds up on new data, and it correctly flagged 9 of the 11 real hotspots among them.</p>
-<p>Because race is in the model, it no longer consistently under-predicts lead in majority-Black neighborhoods: its average error there is close to zero (-0.07 points). Its misses are still larger there (2.57 points vs.&nbsp;1.32 elsewhere), and it slightly under-predicts in higher-poverty neighborhoods, so we recommend checking the list against these gaps before each use and adding outreach where the model is less precise.</p>
+<p>The model’s average error is close to zero in both majority-Black and other neighborhoods, so it doesn’t systematically over- or under-predict either group. But its misses are larger in majority-Black neighborhoods (2.57 points vs.&nbsp;1.32 elsewhere), and it slightly under-predicts in higher-poverty neighborhoods. We recommend checking the list against these gaps before each use and adding outreach where the model is less precise.</p>
 </section>
 <section id="part-0-setup" class="level2">
 <h2 class="anchored" data-anchor-id="part-0-setup">Part 0: Setup</h2>
@@ -558,7 +556,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |===                                                                   |   4%
   |                                                                            
-  |====                                                                  |   5%
+  |===                                                                   |   5%
+  |                                                                            
+  |====                                                                  |   6%
   |                                                                            
   |=====                                                                 |   7%
   |                                                                            
@@ -570,21 +570,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |========                                                              |  11%
   |                                                                            
-  |========                                                              |  12%
+  |=========                                                             |  12%
   |                                                                            
   |=========                                                             |  13%
   |                                                                            
   |==========                                                            |  14%
   |                                                                            
-  |===========                                                           |  15%
-  |                                                                            
   |===========                                                           |  16%
   |                                                                            
   |============                                                          |  17%
   |                                                                            
+  |============                                                          |  18%
+  |                                                                            
   |=============                                                         |  19%
   |                                                                            
-  |==============                                                        |  21%
+  |==============                                                        |  20%
+  |                                                                            
+  |===============                                                       |  21%
   |                                                                            
   |===============                                                       |  22%
   |                                                                            
@@ -592,13 +594,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |=================                                                     |  24%
   |                                                                            
-  |=================                                                     |  25%
-  |                                                                            
-  |==================                                                    |  26%
+  |==================                                                    |  25%
   |                                                                            
   |===================                                                   |  27%
   |                                                                            
-  |====================                                                  |  28%
+  |===================                                                   |  28%
   |                                                                            
   |====================                                                  |  29%
   |                                                                            
@@ -606,11 +606,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |======================                                                |  31%
   |                                                                            
+  |======================                                                |  32%
+  |                                                                            
   |=======================                                               |  33%
   |                                                                            
   |========================                                              |  34%
   |                                                                            
-  |========================                                              |  35%
+  |=========================                                             |  35%
   |                                                                            
   |=========================                                             |  36%
   |                                                                            
@@ -642,17 +644,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |====================================                                  |  51%
   |                                                                            
-  |====================================                                  |  52%
+  |=====================================                                 |  53%
   |                                                                            
   |======================================                                |  54%
-  |                                                                            
-  |======================================                                |  55%
   |                                                                            
   |=======================================                               |  56%
   |                                                                            
   |========================================                              |  57%
   |                                                                            
-  |=========================================                             |  58%
+  |========================================                              |  58%
   |                                                                            
   |=========================================                             |  59%
   |                                                                            
@@ -660,7 +660,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |===========================================                           |  61%
   |                                                                            
-  |============================================                          |  62%
+  |===========================================                           |  62%
   |                                                                            
   |============================================                          |  63%
   |                                                                            
@@ -672,11 +672,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |===============================================                       |  67%
   |                                                                            
-  |================================================                      |  68%
-  |                                                                            
-  |=================================================                     |  69%
+  |================================================                      |  69%
   |                                                                            
   |=================================================                     |  70%
+  |                                                                            
+  |==================================================                    |  71%
   |                                                                            
   |==================================================                    |  72%
   |                                                                            
@@ -684,7 +684,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |====================================================                  |  74%
   |                                                                            
-  |====================================================                  |  75%
+  |=====================================================                 |  75%
   |                                                                            
   |=====================================================                 |  76%
   |                                                                            
@@ -692,7 +692,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |=======================================================               |  78%
   |                                                                            
-  |=======================================================               |  79%
+  |========================================================              |  79%
   |                                                                            
   |========================================================              |  80%
   |                                                                            
@@ -712,17 +712,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |==============================================================        |  89%
   |                                                                            
-  |===============================================================       |  90%
-  |                                                                            
   |================================================================      |  91%
   |                                                                            
   |=================================================================     |  92%
   |                                                                            
-  |=================================================================     |  94%
+  |=================================================================     |  93%
   |                                                                            
-  |==================================================================    |  95%
+  |==================================================================    |  94%
   |                                                                            
-  |===================================================================   |  96%
+  |===================================================================   |  95%
   |                                                                            
   |====================================================================  |  97%
   |                                                                            
@@ -886,9 +884,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-</section>
-<section id="join-acs-to-model" class="level3">
-<h3 class="anchored" data-anchor-id="join-acs-to-model">Join ACS to model</h3>
+<p>#Join ACS to model</p>
 <div class="cell">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -932,8 +928,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |==                                                                    |   3%
   |                                                                            
-  |==                                                                    |   4%
-  |                                                                            
   |===                                                                   |   4%
   |                                                                            
   |===                                                                   |   5%
@@ -963,8 +957,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |=========                                                             |  12%
   |                                                                            
   |=========                                                             |  13%
-  |                                                                            
-  |=========                                                             |  14%
   |                                                                            
   |==========                                                            |  14%
   |                                                                            
@@ -1008,6 +1000,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |==================                                                    |  26%
   |                                                                            
+  |===================                                                   |  26%
+  |                                                                            
   |===================                                                   |  27%
   |                                                                            
   |===================                                                   |  28%
@@ -1029,6 +1023,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |=======================                                               |  32%
   |                                                                            
   |=======================                                               |  33%
+  |                                                                            
+  |=======================                                               |  34%
   |                                                                            
   |========================                                              |  34%
   |                                                                            
@@ -1060,6 +1056,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |                                                                            
   |==============================                                        |  43%
   |                                                                            
+  |==============================                                        |  44%
+  |                                                                            
   |===============================                                       |  44%
   |                                                                            
   |===============================                                       |  45%
@@ -1067,8 +1065,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |================================                                      |  45%
   |                                                                            
   |================================                                      |  46%
-  |                                                                            
-  |=================================                                     |  46%
   |                                                                            
   |=================================                                     |  47%
   |                                                                            
@@ -1091,8 +1087,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |=====================================                                 |  52%
   |                                                                            
   |=====================================                                 |  53%
-  |                                                                            
-  |=====================================                                 |  54%
   |                                                                            
   |======================================                                |  54%
   |                                                                            
@@ -1135,6 +1129,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   |==============================================                        |  65%
   |                                                                            
   |==============================================                        |  66%
+  |                                                                            
+  |===============================================                       |  66%
   |                                                                            
   |===============================================                       |  67%
   |                                                                            
@@ -1488,8 +1484,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </section>
 </section>
-<section id="part-3-model-building" class="level2">
-<h2 class="anchored" data-anchor-id="part-3-model-building">Part 3: Model Building</h2>
+<section id="part-3-model-building" class="level1">
+<h1>Part 3: Model Building</h1>
 <p>Our outcome is a continuous rate, so we used linear regression. We started with a one-predictor baseline and added predictors in groups, recording CV RMSE and Moran’s I on the residuals.</p>
 <div class="cell">
 <details open="" class="code-fold">
@@ -1652,7 +1648,6 @@ F-statistic: 38.06 on 1 and 295 DF,  p-value: 0.00000000226</code></pre>
 </div>
 </div>
 <p>% children under 5 barely changed the error (2.868 to 2.852), so we left it out.</p>
-</section>
 </section>
 <section id="part-4-final-model" class="level2">
 <h2 class="anchored" data-anchor-id="part-4-final-model">Part 4: Final Model</h2>
@@ -2009,8 +2004,9 @@ Predicted FALSE TRUE
 2 Lower poverty     148    -0.157     1.52</code></pre>
 </div>
 </div>
-<p>With race in the model, the average error in the 122 majority-Black training tracts is close to zero (-0.07 points), so the model no longer consistently under-predicts there. Its misses are still larger, though: a typical miss of 2.57 points, compared with 1.32 in the 175 other tracts. Higher-poverty tracts are slightly under-predicted (average error +0.16) and missed by more (2.15 vs.&nbsp;1.52 in lower-poverty tracts).</p>
+<p>The average error is close to zero in the 122 majority-Black training tracts (−0.07 points) and in the 175 other tracts (+0.05). The model’s misses are larger in majority-Black tracts, though: a typical miss of 2.57 points, compared with 1.32 elsewhere. Higher-poverty tracts are slightly under-predicted (average error +0.16) and missed by more (2.15 vs.&nbsp;1.52 in lower-poverty tracts)</p>
 <p>Before we added race, the model under-predicted lead in majority-Black tracts by about 0.86 points on average, so the kids it was most likely to miss lived in the neighborhoods already most burdened by lead. Including race closes that gap, but the larger misses in these neighborhoods mean the list is less precise there. A city using it should treat the list as a floor for outreach in majority-Black and higher-poverty neighborhoods, not a ceiling.</p>
+<p>Because race is a predictor, majority-Black neighborhoods are more likely to be flagged partly because of their racial makeup. That directs more outreach to the children who were being missed, but it also means more inspections and repair costs fall on those neighborhoods, and it requires the city to be transparent about how the list is built.</p>
 </section>
 </section>
 <section id="limitations-and-safeguards" class="level2">
@@ -2025,6 +2021,7 @@ Predicted FALSE TRUE
 <section id="ai-statement" class="level2">
 <h2 class="anchored" data-anchor-id="ai-statement">AI Statement</h2>
 <p>AI was used to help debug and better understand code.</p>
+</section>
 </section>
 
 </main>
